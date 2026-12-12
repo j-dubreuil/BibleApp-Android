@@ -19,7 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CallSplit
+import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.FormatQuote
@@ -79,7 +79,7 @@ import kotlinx.coroutines.withContext
 fun kindIcon(kind: ParallelKind): ImageVector = when (kind) {
     ParallelKind.PARALLEL -> Icons.Filled.SwapHoriz
     ParallelKind.QUOTE -> Icons.Filled.FormatQuote
-    ParallelKind.DIVERGENCE -> Icons.Filled.CallSplit
+    ParallelKind.DIVERGENCE -> Icons.AutoMirrored.Filled.CallSplit
 }
 
 private fun kindColor(kind: ParallelKind): Color = when (kind) {

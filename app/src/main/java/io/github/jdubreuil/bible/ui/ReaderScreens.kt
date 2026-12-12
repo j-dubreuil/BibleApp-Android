@@ -34,7 +34,7 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.LibraryBooks
+import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -339,7 +339,7 @@ fun BooksScreen(vm: BibleViewModel, nav: Navigator) {
             item {
                 ListItem(
                     headlineContent = { Text("Pourquoi certaines Bibles ont plus de livres ?") },
-                    leadingContent = { Icon(Icons.Filled.LibraryBooks, contentDescription = null) },
+                    leadingContent = { Icon(Icons.AutoMirrored.Filled.LibraryBooks, contentDescription = null) },
                     modifier = Modifier.clickable { nav.push(Route.Canon) },
                 )
             }

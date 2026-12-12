@@ -21,12 +21,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Book
-import androidx.compose.material.icons.filled.CallMerge
-import androidx.compose.material.icons.filled.CallSplit
+import androidx.compose.material.icons.automirrored.filled.CallMerge
+import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.LibraryBooks
+import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Star
@@ -74,7 +74,7 @@ fun TraditionsScreen(vm: BibleViewModel, nav: Navigator) {
                 )
                 ListItem(
                     headlineContent = { Text("Pourquoi certaines Bibles ont plus de livres ?") },
-                    leadingContent = { Icon(Icons.Filled.LibraryBooks, contentDescription = null) },
+                    leadingContent = { Icon(Icons.AutoMirrored.Filled.LibraryBooks, contentDescription = null) },
                     modifier = Modifier.clickable { nav.push(Route.Canon) },
                 )
             }
@@ -253,9 +253,9 @@ fun TimelineScreen(vm: BibleViewModel, nav: Navigator) {
 }
 
 private fun eventIcon(event: TimelineEvent): ImageVector = when (event.kind) {
-    "separation" -> Icons.Filled.CallSplit
+    "separation" -> Icons.AutoMirrored.Filled.CallSplit
     "concile" -> Icons.Filled.Groups
-    "rapprochement" -> Icons.Filled.CallMerge
+    "rapprochement" -> Icons.AutoMirrored.Filled.CallMerge
     else -> Icons.Filled.AutoAwesome
 }
 

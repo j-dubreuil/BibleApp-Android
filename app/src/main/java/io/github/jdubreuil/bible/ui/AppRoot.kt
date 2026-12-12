@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountBalance
-import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Warning
@@ -104,7 +104,7 @@ private fun rootRoute(tab: AppTab): Route = when (tab) {
 }
 
 private fun AppTab.icon(): ImageVector = when (this) {
-    AppTab.READ -> Icons.Filled.MenuBook
+    AppTab.READ -> Icons.AutoMirrored.Filled.MenuBook
     AppTab.SEARCH -> Icons.Filled.Search
     AppTab.SHARED -> Icons.Filled.SwapHoriz
     AppTab.TRADITIONS -> Icons.Filled.AccountBalance
