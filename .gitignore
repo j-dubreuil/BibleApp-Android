@@ -1,0 +1,13 @@
+# Gradle et Android Studio
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Base générée (plusieurs dizaines de Mo) : à copier depuis le dépôt BibleApp, voir README
+*.sqlite
