@@ -1,26 +1,23 @@
 name: Publier une version
 
-# Quand une étiquette de version (v1.0, v1.1…) est envoyée sur GitHub :
+# Quand une version (« release ») est publiée sur GitHub (onglet Releases) :
 # construit la base bible.sqlite, l'intègre à l'app, compile un APK installable
-# et crée la version (« release ») GitHub avec l'APK à télécharger.
-# Les notes de version sont le message de l'étiquette.
+# et le joint à la version, à télécharger.
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
 
 permissions:
   contents: write
 
 jobs:
   release:
-    name: Compiler l'APK et créer la version
+    name: Compiler l'APK et le joindre à la version
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - name: Récupérer le code (avec le message de l'étiquette)
+      - name: Récupérer le code de la version
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Récupérer les outils de construction de la base (dépôt BibleApp)
         uses: actions/checkout@v4
@@ -61,14 +58,11 @@ jobs:
       - name: Compiler l'APK
         run: gradle assembleDebug --no-daemon --stacktrace
 
-      - name: Créer la version GitHub avec l'APK
+      - name: Joindre l'APK à la version
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ github.event.release.tag_name }}
         run: |
           apk="Bible-${TAG}.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$apk"
-          # Récupère l'étiquette annotée elle-même (son message = notes de version)
-          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
-          git tag -l --format='%(contents)' "$TAG" > notes.md
-          gh release create "$TAG" "$apk" --title "Bible ${TAG#v} (Android)" --notes-file notes.md
+          gh release upload "$TAG" "$apk" --clobber --repo "$GITHUB_REPOSITORY"

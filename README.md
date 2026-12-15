@@ -24,7 +24,7 @@ Chaque version publiée est sur la page **[Releases](https://github.com/j-dubreu
 
 Cet APK est signé avec une clé de test : il convient pour essayer l'app, pas pour Google Play, qui demandera une clé de signature propre.
 
-Pour publier une nouvelle version : créez une étiquette annotée dont le message contient les notes de version (`git tag -a v1.1 -m "…"`), puis envoyez-la (`git push origin v1.1`). Le workflow `.github/workflows/release.yml` construit la base, compile l'APK et crée la version.
+Pour publier une nouvelle version : dans l'onglet **Releases** du dépôt, choisissez *Draft a new release*, créez l'étiquette (ex. `v1.1`), collez les notes (voir `notes-de-version/`) et publiez. Le workflow `.github/workflows/release.yml` construit alors la base, compile l'APK et le joint à la version (compter une dizaine de minutes).
 
 ## Les données : partagées avec l'app iPhone
 
