@@ -2,6 +2,7 @@ package io.github.jdubreuil.bible
 
 import io.github.jdubreuil.bible.data.Parallel
 import io.github.jdubreuil.bible.data.Position
+import io.github.jdubreuil.bible.data.Translation
 import java.util.TimeZone
 
 /** Contenu de la page d'accueil (identique à l'app iPhone et à la version web). */
@@ -45,3 +46,12 @@ fun BibleViewModel.parallelOfDay(): Parallel? =
     parallels.takeIf { it.isNotEmpty() }?.let { it[Math.floorMod(dayNumber() * 7 + 3, it.size)] }
 
 fun BibleViewModel.positionTitle(position: Position): String = "${bookName(position.bookCode)} ${position.chapter}"
+
+/** Abréviation de la langue d'une traduction (FR, ENG, LAT), affichée dans le sélecteur.
+ *  Si deux traductions bibliques ont la même langue, on ajoute leur sigle pour les distinguer. */
+fun BibleViewModel.languageBadge(translation: Translation): String {
+    val badges = mapOf("fr" to "FR", "en" to "ENG", "la" to "LAT", "he" to "HÉB", "ar" to "AR")
+    val code = badges[translation.language] ?: translation.language.uppercase()
+    val same = bibleTranslations.count { it.language == translation.language } > 1
+    return if (same) "$code ${translation.id}" else code
+}

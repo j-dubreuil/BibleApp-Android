@@ -30,7 +30,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
+import io.github.jdubreuil.bible.languageBadge
 import io.github.jdubreuil.bible.positionTitle
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -108,7 +111,10 @@ fun ReaderScreen(vm: BibleViewModel, nav: Navigator) {
                 Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Livres")
             }
             Box {
-                TextButton(onClick = { menuOpen = true }) { Text(vm.translationId, fontWeight = FontWeight.Bold) }
+                TextButton(
+                    onClick = { menuOpen = true },
+                    modifier = Modifier.semantics { contentDescription = "Traduction : ${vm.currentTranslation?.name.orEmpty()}" },
+                ) { Text(vm.currentTranslation?.let { vm.languageBadge(it) }.orEmpty(), fontWeight = FontWeight.Bold) }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     vm.bibleTranslations.forEach { translation ->
                         DropdownMenuItem(
