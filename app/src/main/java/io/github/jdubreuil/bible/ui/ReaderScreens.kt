@@ -24,6 +24,13 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextAlign
+import io.github.jdubreuil.bible.positionTitle
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -79,8 +86,8 @@ import io.github.jdubreuil.bible.data.Testament
 import io.github.jdubreuil.bible.data.Verse
 import java.text.Normalizer
 
-/** Nombre d'éléments affichés avant le premier verset (titre, pastilles, note, aide). */
-private const val HEADER_ITEMS = 4
+/** Nombre d'éléments affichés avant le premier verset (bandeau du chapitre, pastilles, note). */
+private const val HEADER_ITEMS = 3
 
 @Composable
 fun ReaderScreen(vm: BibleViewModel, nav: Navigator) {
@@ -133,14 +140,15 @@ fun ReaderScreen(vm: BibleViewModel, nav: Navigator) {
         bottomBar = {
             val selection = vm.selection
             if (selection != null) {
-                Surface(tonalElevation = 3.dp) {
+                Surface(color = BibleTheme.colors.lapisDeep, contentColor = BibleTheme.colors.onLapis) {
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
                             vm.reference(selection, Corpus.BIBLE),
-                            style = MaterialTheme.typography.titleSmall,
+                            fontFamily = FontFamily.Serif,
+                            fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.weight(1f),
                             maxLines = 1,
                         )
@@ -149,10 +157,11 @@ fun ReaderScreen(vm: BibleViewModel, nav: Navigator) {
                                 AnnotatedString("« ${vm.selectionText} » — ${vm.reference(selection, Corpus.BIBLE)} (${vm.translationId})"),
                             )
                             vm.clearSelection()
-                        }) { Icon(Icons.Filled.ContentCopy, contentDescription = "Copier") }
-                        Button(onClick = {
-                            vm.compareRequestForSelection()?.let { nav.push(Route.Compare(it)) }
-                        }) { Text("Récits communs") }
+                        }) { Icon(Icons.Filled.ContentCopy, contentDescription = "Copier", tint = BibleTheme.colors.goldLight) }
+                        Button(
+                            onClick = { vm.compareRequestForSelection()?.let { nav.push(Route.Compare(it)) } },
+                            colors = ButtonDefaults.buttonColors(containerColor = BibleTheme.colors.gold, contentColor = Color(0xFF1B1608)),
+                        ) { Text("Récits communs") }
                         IconButton(onClick = { vm.clearSelection() }) {
                             Icon(Icons.Filled.Close, contentDescription = "Annuler la sélection")
                         }
@@ -161,84 +170,137 @@ fun ReaderScreen(vm: BibleViewModel, nav: Navigator) {
             }
         },
     ) { padding ->
+        val colors = BibleTheme.colors
         LazyColumn(
             state = listState,
-            contentPadding = padding.withMargins(),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.background(colors.vellum),
+            contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 12.dp),
         ) {
             item {
-                Text(
-                    vm.title,
-                    style = MaterialTheme.typography.headlineLarge,
-                    fontFamily = FontFamily.Serif,
-                    fontWeight = FontWeight.Bold,
-                )
+                ChapterHeader(vm, onBooks = { nav.push(Route.Books) })
             }
             item {
                 val parallels = vm.parallelsInCurrentChapter
                 if (parallels.isNotEmpty()) {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        modifier = Modifier.padding(top = 14.dp),
+                    ) {
                         items(parallels, key = { it.id }) { parallel ->
                             AssistChip(
                                 onClick = { nav.push(Route.ParallelDetail(parallel)) },
                                 label = { Text(parallel.theme) },
-                                leadingIcon = { Icon(kindIcon(parallel.kind), contentDescription = null) },
+                                leadingIcon = { Icon(kindIcon(parallel.kind), contentDescription = null, tint = colors.gold) },
                             )
                         }
                     }
                 } else {
-                    Spacer(Modifier.height(0.dp))
+                    Spacer(Modifier.height(14.dp))
                 }
             }
             item {
                 val note = vm.psalmNumberingNote
                 if (note != null) {
                     Row(
-                        Modifier.clickable { nav.push(Route.Canon) },
+                        Modifier
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(colors.gold.copy(alpha = 0.1f))
+                            .clickable { nav.push(Route.Canon) }
+                            .padding(10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.Filled.Tag, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.Filled.Tag, contentDescription = null, tint = colors.gold)
                         Spacer(Modifier.width(6.dp))
-                        Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(note, style = MaterialTheme.typography.bodySmall)
                     }
                 } else {
                     Spacer(Modifier.height(0.dp))
                 }
             }
-            item {
-                if (vm.selectedVerses.isEmpty()) {
-                    Text(
-                        "Touchez des versets pour les sélectionner et voir les récits en commun avec la Torah et le Coran.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                } else {
-                    Spacer(Modifier.height(0.dp))
-                }
-            }
-            items(vm.verses, key = { it.id }) { verse ->
+            itemsIndexed(vm.verses, key = { _, verse -> verse.id }) { index, verse ->
                 VerseRow(
                     verse = verse,
                     fontSize = vm.fontSize,
                     isHighlighted = verse.number == vm.highlightedVerse,
                     isSelected = verse.number in vm.selectedVerses,
+                    isFirst = index == 0,
                     reference = "${vm.title}:${verse.number} (${vm.translationId})",
                     onTap = { vm.toggleSelection(verse.number) },
                 )
             }
             item {
-                Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    OutlinedButton(onClick = { vm.goToPreviousChapter() }, enabled = vm.hasPreviousChapter) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
-                        Text("Précédent")
-                    }
-                    OutlinedButton(onClick = { vm.goToNextChapter() }, enabled = vm.hasNextChapter) {
-                        Text("Suivant")
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                if (vm.selectedVerses.isEmpty()) {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                        HorizontalDivider()
+                        Text(
+                            "Touchez des versets pour les sélectionner : vous verrez les récits que la Torah et le Coran partagent avec eux.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 12.dp),
+                        )
                     }
                 }
             }
+            item {
+                Row(
+                    Modifier.fillMaxWidth().background(colors.mist).padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    ChapterLink(
+                        "Chapitre précédent", vm.previousPosition?.let { vm.positionTitle(it) }, Alignment.Start,
+                        Modifier.weight(1f),
+                    ) { vm.goToPreviousChapter() }
+                    ChapterLink(
+                        "Chapitre suivant", vm.nextPosition?.let { vm.positionTitle(it) }, Alignment.End,
+                        Modifier.weight(1f),
+                    ) { vm.goToNextChapter() }
+                }
+            }
         }
+    }
+}
+
+/** Ouverture du chapitre : nom du livre, grand numéro, traduction, sur un bandeau lapis. */
+@Composable
+private fun ChapterHeader(vm: BibleViewModel, onBooks: () -> Unit) {
+    val colors = BibleTheme.colors
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(colors.lapis, colors.lapisDeep)))
+            .padding(top = 14.dp, bottom = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            vm.currentBook?.name.orEmpty(),
+            color = colors.goldLight, fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontSize = 24.sp,
+            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onBooks).padding(horizontal = 8.dp),
+        )
+        Text("${vm.position.chapter}", color = colors.onLapis, fontFamily = FontFamily.Serif, fontSize = 80.sp, lineHeight = 88.sp)
+        Text(vm.currentTranslation?.name.orEmpty(), color = colors.onLapis.copy(alpha = 0.75f), fontSize = 13.sp)
+        Box(Modifier.padding(top = 14.dp).width(72.dp).height(2.dp).background(colors.gold))
+    }
+}
+
+@Composable
+private fun ChapterLink(label: String, title: String?, alignment: Alignment.Horizontal, modifier: Modifier, onClick: () -> Unit) {
+    if (title == null) {
+        Spacer(modifier)
+        return
+    }
+    Column(
+        modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(BibleTheme.colors.vellum)
+            .clickable(onClick = onClick)
+            .padding(14.dp),
+        horizontalAlignment = alignment,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(title, color = BibleTheme.colors.accent, fontFamily = FontFamily.Serif, fontSize = 19.sp)
     }
 }
 
@@ -248,29 +310,46 @@ private fun VerseRow(
     fontSize: Float,
     isHighlighted: Boolean,
     isSelected: Boolean,
+    isFirst: Boolean,
     reference: String,
     onTap: () -> Unit,
 ) {
+    val colors = BibleTheme.colors
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
     var menuOpen by remember { mutableStateOf(false) }
     val quoted = "« ${verse.text} » — $reference"
     val background = when {
-        isSelected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
-        isHighlighted -> Color(0x40FFD54F)
+        isSelected -> colors.selection
+        isHighlighted -> colors.highlight
         else -> Color.Transparent
     }
 
-    Box {
-        Text(
-            text = verseText(listOf(verse), fontSize, MaterialTheme.colorScheme.onSurfaceVariant, serif = true),
-            lineHeight = (fontSize * 1.5f).sp,
-            modifier = Modifier
+    Box(Modifier.padding(horizontal = 8.dp)) {
+        Row(
+            Modifier
                 .fillMaxWidth()
-                .background(background, RoundedCornerShape(6.dp))
+                .background(background, RoundedCornerShape(8.dp))
                 .combinedClickable(onClick = onTap, onLongClick = { menuOpen = true })
-                .padding(horizontal = 4.dp, vertical = 2.dp),
-        )
+                .padding(vertical = 3.dp),
+        ) {
+            // Numéro en rouge dans la marge, comme les repères des copistes.
+            Text(
+                if (isFirst) "" else "${verse.number}",
+                color = if (isSelected) MaterialTheme.colorScheme.onSurface else colors.rubric,
+                fontSize = (fontSize * 0.62f).sp,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.End,
+                modifier = Modifier.width((fontSize * 1.9f).dp).padding(end = (fontSize * 0.45f).dp, top = (fontSize * 0.35f).dp),
+            )
+            Text(
+                text = if (isFirst) textWithInitial(verse.text, fontSize, colors.gold) else AnnotatedString(verse.text),
+                fontFamily = FontFamily.Serif,
+                fontSize = fontSize.sp,
+                lineHeight = (fontSize * 1.55f).sp,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+            )
+        }
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             DropdownMenuItem(text = { Text("Copier le verset") }, onClick = {
                 clipboard.setText(AnnotatedString(quoted))

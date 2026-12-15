@@ -36,6 +36,14 @@ fun SearchScreen(vm: BibleViewModel, actions: AppActions) {
     var query by remember { mutableStateOf("") }
     var result by remember { mutableStateOf(SearchResult.EMPTY) }
 
+    // Recherche lancée depuis l'accueil.
+    LaunchedEffect(vm.pendingSearch) {
+        vm.pendingSearch?.let {
+            query = it
+            vm.pendingSearch = null
+        }
+    }
+
     // Recherche au fil de la frappe, avec un léger délai.
     LaunchedEffect(query, vm.translationId) {
         delay(250)

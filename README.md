@@ -2,6 +2,8 @@
 
 Version Android de l'app Bible, en **Kotlin et Jetpack Compose**. Elle reprend les mêmes fonctionnalités que l'app iPhone (dépôt [BibleApp](https://github.com/j-dubreuil/BibleApp)) :
 
+- **Accueil**, ouvert au lancement : verset du jour (le même pour tous ce jour-là, dans la traduction choisie ; copie et partage), reprise de la lecture, recherche directe, récit commun du jour, accès aux traditions, à la frise, aux canons et à l'explication Bible, Torah et Coran.
+- **Apparence** inspirée des manuscrits enluminés, comme l'app iPhone et la version web : barres bleu lapis, ouverture de chapitre avec grand numéro et initiale dorée, numéros de verset en rouge dans la marge, liens vers le chapitre précédent et suivant par leur nom. Mode sombre automatique.
 - **Lecture** en français (Louis Segond), anglais (World English Bible) et latin (Vulgate), avec navigation par livre et chapitre, taille du texte réglable et reprise de la dernière position.
 - **Recherche** plein texte qui ignore les accents, les ligatures et les voyelles hébraïques et arabes, avec recherche par expression exacte entre guillemets.
 - **Récits communs** avec la Torah (hébreu, JPS 1917) et le Coran (arabe, Pickthall) :
@@ -50,13 +52,16 @@ app/src/main/
   java/io/github/jdubreuil/bible/
     MainActivity.kt             point d'entrée
     BibleViewModel.kt           état de l'app : traduction, position, sélection, récits communs, noms propres
+    Home.kt                     verset et récit commun du jour
     data/
       Models.kt                 types : Translation, Book, Passage, Parallel…
       BibleDatabase.kt          accès à bible.sqlite (SQLite intégré, avec FTS5) et installation de la base
       TextTools.kt              recherche (normalisation), versification hébraïque, Psaumes, époques de rédaction
       Traditions.kt             lecture de traditions.json
     ui/
-      AppRoot.kt                thème, onglets, navigation, composants communs
+      AppRoot.kt                onglets, navigation, composants communs
+      Theme.kt                  couleurs (lapis, or, rubrique), thème Material, initiale dorée
+      HomeScreen.kt             onglet Accueil
       ReaderScreens.kt          lecteur, sélection de versets, livres et chapitres
       SearchScreen.kt           recherche dans la Bible
       SharedStoriesScreens.kt   récits en commun, recherche par mots, thèmes, explication, sources

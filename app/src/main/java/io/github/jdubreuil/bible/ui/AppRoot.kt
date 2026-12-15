@@ -3,7 +3,6 @@
 package io.github.jdubreuil.bible.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Warning
@@ -25,17 +25,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,23 +45,10 @@ import io.github.jdubreuil.bible.data.Book
 import io.github.jdubreuil.bible.data.CompareRequest
 import io.github.jdubreuil.bible.data.Parallel
 
-// MARK: Thème
-
-@Composable
-fun BibleTheme(content: @Composable () -> Unit) {
-    val colors = if (isSystemInDarkTheme()) {
-        darkColorScheme(primary = Color(0xFF9DB8E6), secondary = Color(0xFFB8C7DE))
-    } else {
-        lightColorScheme(primary = Color(0xFF1F4E8C), secondary = Color(0xFF3F5A80))
-    }
-    MaterialTheme(colorScheme = colors) {
-        Surface(color = MaterialTheme.colorScheme.background, content = content)
-    }
-}
-
 // MARK: Navigation (une pile d'écrans par onglet)
 
 sealed interface Route {
+    data object Home : Route
     data object Reader : Route
     data object Books : Route
     data class Chapters(val book: Book) : Route
@@ -97,6 +83,7 @@ class Navigator(root: Route) {
 }
 
 private fun rootRoute(tab: AppTab): Route = when (tab) {
+    AppTab.HOME -> Route.Home
     AppTab.READ -> Route.Reader
     AppTab.SEARCH -> Route.Search
     AppTab.SHARED -> Route.Parallels
@@ -104,6 +91,7 @@ private fun rootRoute(tab: AppTab): Route = when (tab) {
 }
 
 private fun AppTab.icon(): ImageVector = when (this) {
+    AppTab.HOME -> Icons.Filled.Home
     AppTab.READ -> Icons.AutoMirrored.Filled.MenuBook
     AppTab.SEARCH -> Icons.Filled.Search
     AppTab.SHARED -> Icons.Filled.SwapHoriz
@@ -154,6 +142,7 @@ fun AppRoot(vm: BibleViewModel) {
 @Composable
 private fun RouteContent(route: Route, nav: Navigator, vm: BibleViewModel, actions: AppActions) {
     when (route) {
+        Route.Home -> HomeScreen(vm, nav, actions)
         Route.Reader -> ReaderScreen(vm, nav)
         Route.Books -> BooksScreen(vm, nav)
         is Route.Chapters -> ChaptersScreen(vm, nav, route.book)
@@ -183,7 +172,13 @@ fun AppScaffold(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = BibleTheme.colors.lapis,
+                    titleContentColor = BibleTheme.colors.onLapis,
+                    navigationIconContentColor = BibleTheme.colors.goldLight,
+                    actionIconContentColor = BibleTheme.colors.goldLight,
+                ),
                 navigationIcon = {
                     if (onBack != null) {
                         IconButton(onClick = onBack) {

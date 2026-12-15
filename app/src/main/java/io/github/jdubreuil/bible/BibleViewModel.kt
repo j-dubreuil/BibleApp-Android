@@ -24,7 +24,7 @@ import io.github.jdubreuil.bible.data.Versification
 import java.text.Normalizer
 
 enum class AppTab(val label: String) {
-    READ("Lire"), SEARCH("Rechercher"), SHARED("Récits communs"), TRADITIONS("Traditions")
+    HOME("Accueil"), READ("Lire"), SEARCH("Rechercher"), SHARED("Récits"), TRADITIONS("Traditions")
 }
 
 /**
@@ -59,7 +59,10 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
     var parallels by mutableStateOf<List<Parallel>>(emptyList())
         private set
 
-    var selectedTab by mutableStateOf(AppTab.READ)
+    var selectedTab by mutableStateOf(AppTab.HOME)
+
+    /** Recherche lancée depuis l'accueil, reprise par l'onglet Rechercher. */
+    var pendingSearch by mutableStateOf<String?>(null)
     var highlightedVerse by mutableStateOf<Int?>(null)
     var scrollRequest by mutableStateOf<ScrollRequest?>(null)
 
@@ -263,7 +266,7 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
 
     // MARK: Interne
 
-    private val previousPosition: Position?
+    val previousPosition: Position?
         get() {
             if (position.chapter > 1) return Position(position.bookCode, position.chapter - 1)
             val index = books.indexOfFirst { it.code == position.bookCode }
@@ -272,7 +275,7 @@ class BibleViewModel(application: Application) : AndroidViewModel(application) {
             return Position(previous.code, previous.chapterCount)
         }
 
-    private val nextPosition: Position?
+    val nextPosition: Position?
         get() {
             val index = books.indexOfFirst { it.code == position.bookCode }
             if (index < 0) return null
