@@ -14,6 +14,18 @@ Version Android de l'app Bible, en **Kotlin et Jetpack Compose**. Elle reprend l
 
 Tout fonctionne hors ligne.
 
+## Installer l'app sur un téléphone Android
+
+Chaque version publiée est sur la page **[Releases](https://github.com/j-dubreuil/BibleApp-Android/releases)** du dépôt, avec un fichier `Bible-vX.Y.apk` prêt à installer (la base des textes est incluse) :
+
+1. Sur le téléphone, ouvrez la page Releases et téléchargez le fichier `.apk` de la dernière version.
+2. Ouvrez le fichier téléchargé. Android demande d'autoriser l'installation d'applications depuis le navigateur ou le gestionnaire de fichiers : acceptez pour cette source.
+3. Touchez **Installer**, puis ouvrez l'app **Bible**.
+
+Cet APK est signé avec une clé de test : il convient pour essayer l'app, pas pour Google Play, qui demandera une clé de signature propre.
+
+Pour publier une nouvelle version : créez une étiquette annotée dont le message contient les notes de version (`git tag -a v1.1 -m "…"`), puis envoyez-la (`git push origin v1.1`). Le workflow `.github/workflows/release.yml` construit la base, compile l'APK et crée la version.
+
 ## Les données : partagées avec l'app iPhone
 
 L'app Android lit **exactement la même base `bible.sqlite`** que l'app iPhone. Cette base contient les traductions, les récits communs et les noms propres. Elle se construit avec le script du dépôt BibleApp :
