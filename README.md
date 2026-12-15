@@ -61,6 +61,7 @@ app/src/main/
     ui/
       AppRoot.kt                onglets, navigation, composants communs
       Theme.kt                  couleurs (lapis, or, rubrique), thème Material, initiale dorée
+  res/mipmap-anydpi-v26/        icône adaptative (fond lapis, livre ouvert doré, version monochrome)
       HomeScreen.kt             onglet Accueil
       ReaderScreens.kt          lecteur, sélection de versets, livres et chapitres
       SearchScreen.kt           recherche dans la Bible
