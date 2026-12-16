@@ -402,7 +402,7 @@ fun IntroScreen(nav: Navigator) {
                 "Ce que fait l'app", Icons.Filled.CheckCircle, Color(0xFF1D5FB4),
                 listOf(
                     "Elle rapproche des passages qui parlent du même personnage ou du même récit.",
-                    "La Torah correspond aux cinq premiers livres de la Bible (Genèse à Deutéronome) : pour ces livres, l'app montre le même passage en hébreu et dans une traduction juive.",
+                    "La Torah correspond aux cinq premiers livres de la Bible (Genèse à Deutéronome) : pour ces livres, l'app montre le même passage en hébreu et dans sa traduction anglaise de référence pour les lecteurs juifs (JPS 1917).",
                     "Chaque thème indique l'époque racontée et l'époque où chaque texte a été mis par écrit.",
                 ),
             )
