@@ -101,12 +101,12 @@ class BibleDatabase private constructor(private val connection: SQLiteConnection
         """
         SELECT v.id, v.book_code, COALESCE(n.name, f.name, v.book_code), v.chapter, v.verse, v.text
         FROM verses_fts
-        JOIN verses v ON v.id = verses_fts.rowid
+        CROSS JOIN verses v ON v.id = verses_fts.rowid
         JOIN translations t ON t.id = v.translation_id
         LEFT JOIN book_names n ON n.code = v.book_code AND n.lang = t.language
         LEFT JOIN book_names f ON f.code = v.book_code AND f.lang = 'fr'
         WHERE verses_fts MATCH ? AND v.translation_id = ?
-        ORDER BY v.id
+        ORDER BY verses_fts.rowid
         LIMIT ?
         """,
         ftsQuery, translationId, limit,
@@ -120,7 +120,7 @@ class BibleDatabase private constructor(private val connection: SQLiteConnection
     fun searchCount(translationId: String, ftsQuery: String): Int = query(
         """
         SELECT count(*) FROM verses_fts
-        JOIN verses v ON v.id = verses_fts.rowid
+        CROSS JOIN verses v ON v.id = verses_fts.rowid
         WHERE verses_fts MATCH ? AND v.translation_id = ?
         """,
         ftsQuery, translationId,
