@@ -65,6 +65,7 @@ data class TraditionsData(
                     detail = e.getString("detail"),
                     kind = e.getString("kind"),
                     traditions = e.getJSONArray("traditions").strings(),
+                    corpus = e.optString("corpus").ifEmpty { null },
                 )
             }
             return TraditionsData(categories, traditions, timeline)
@@ -106,4 +107,18 @@ data class TimelineEvent(
     val detail: String,
     val kind: String,
     val traditions: List<String>,
+    /** « torah » ou « coran » ; null pour les événements du christianisme. */
+    val corpus: String? = null,
 )
+
+/** Filtre de la frise chronologique. */
+enum class TimelineFilter(val label: String) {
+    ALL("Tout"), CHRISTIANITY("Christianisme"), TORAH("Torah"), QURAN("Coran"),
+}
+
+val TimelineEvent.filter: TimelineFilter
+    get() = when (corpus) {
+        "torah" -> TimelineFilter.TORAH
+        "coran" -> TimelineFilter.QURAN
+        else -> TimelineFilter.CHRISTIANITY
+    }

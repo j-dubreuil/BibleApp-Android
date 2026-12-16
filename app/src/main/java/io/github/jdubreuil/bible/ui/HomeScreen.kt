@@ -274,7 +274,7 @@ private fun Discover(vm: BibleViewModel, nav: Navigator) {
                 Modifier.weight(1f),
             ) { vm.selectedTab = AppTab.TRADITIONS }
             DiscoverCard(
-                Icons.Filled.DateRange, "Frise chronologique", "Séparations et rapprochements des Églises",
+                Icons.Filled.DateRange, "Frise chronologique", "Histoire des Églises, de la Torah et du Coran",
                 Modifier.weight(1f),
             ) { nav.push(Route.Timeline) }
         }

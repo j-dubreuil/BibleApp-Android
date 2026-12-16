@@ -51,6 +51,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.jdubreuil.bible.BibleViewModel
 import io.github.jdubreuil.bible.data.TimelineEvent
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontFamily
+import io.github.jdubreuil.bible.data.TimelineFilter
+import io.github.jdubreuil.bible.data.filter
 import io.github.jdubreuil.bible.data.Tradition
 import io.github.jdubreuil.bible.data.TraditionDebate
 
@@ -218,20 +232,47 @@ fun TimelineScreen(vm: BibleViewModel, nav: Navigator) {
     val data = vm.traditions
     AppScaffold(title = "Frise chronologique", onBack = { nav.pop() }) { padding ->
         if (data == null) return@AppScaffold
+        var filter by rememberSaveable { mutableStateOf(TimelineFilter.ALL) }
+        val events = if (filter == TimelineFilter.ALL) data.timeline else data.timeline.filter { it.filter == filter }
         LazyColumn(contentPadding = padding.withMargins(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            items(data.timeline, key = { "${it.year}-${it.title}" }) { event ->
+            item(key = "filtre") {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    TimelineFilter.entries.forEachIndexed { index, option ->
+                        SegmentedButton(
+                            selected = filter == option,
+                            onClick = { filter = option },
+                            shape = SegmentedButtonDefaults.itemShape(index, TimelineFilter.entries.size),
+                            icon = {},
+                        ) { Text(option.label, maxLines = 1, style = MaterialTheme.typography.labelSmall) }
+                    }
+                }
+            }
+            items(events, key = { "${it.year}-${it.title}" }) { event ->
                 Row(verticalAlignment = Alignment.Top) {
                     Text(
-                        event.label,
+                        // « J.-C. » ne doit pas être coupé au trait d'union
+                        event.label.replace("J.-C.", "J.\u2011C."),
                         style = MaterialTheme.typography.titleSmall,
+                        color = BibleTheme.colors.rubric,
                         textAlign = TextAlign.End,
                         modifier = Modifier.width(86.dp),
                     )
                     Spacer(Modifier.width(10.dp))
-                    Icon(eventIcon(event), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                    Icon(eventIcon(event), contentDescription = null, tint = BibleTheme.colors.gold, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(event.title, style = MaterialTheme.typography.titleMedium)
+                        if (event.filter != TimelineFilter.CHRISTIANITY) {
+                            Text(
+                                event.filter.label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(BibleTheme.colors.mist)
+                                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                            )
+                        }
+                        Text(event.title, style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold)
                         Text(event.detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (event.traditions.isNotEmpty()) {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -256,6 +297,8 @@ private fun eventIcon(event: TimelineEvent): ImageVector = when (event.kind) {
     "separation" -> Icons.AutoMirrored.Filled.CallSplit
     "concile" -> Icons.Filled.Groups
     "rapprochement" -> Icons.AutoMirrored.Filled.CallMerge
+    "texte" -> Icons.AutoMirrored.Filled.MenuBook
+    "evenement" -> Icons.Filled.Flag
     else -> Icons.Filled.AutoAwesome
 }
 
