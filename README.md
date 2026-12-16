@@ -10,7 +10,7 @@ Version Android de l'app Bible, en **Kotlin et Jetpack Compose**. Elle reprend l
   - 40 thèmes, chacun avec l'époque racontée et l'époque de mise par écrit des textes ;
   - un écran d'explication à la première ouverture ;
   - la recherche par noms propres.
-- **Traditions chrétiennes** : 12 fiches, dont une catégorie à part pour les deux groupes dont l'appartenance au christianisme est débattue, une frise chronologique (christianisme, avec aussi l'histoire de la Torah et du Coran, filtrable) et l'explication des canons. Les livres deutérocanoniques sont signalés dans la liste des livres, et les Psaumes indiquent leur numéro dans l'autre numérotation.
+- **Traditions chrétiennes** : 12 fiches, dont une catégorie à part pour les deux groupes dont l'appartenance au christianisme est débattue, une frise chronologique (christianisme, judaïsme et islam : textes et séparations, filtrable) et l'explication des canons. Les livres deutérocanoniques sont signalés dans la liste des livres, et les Psaumes indiquent leur numéro dans l'autre numérotation.
 
 Tout fonctionne hors ligne.
 

@@ -107,13 +107,13 @@ data class TimelineEvent(
     val detail: String,
     val kind: String,
     val traditions: List<String>,
-    /** « torah » ou « coran » ; null pour les événements du christianisme. */
+    /** « torah » (judaïsme) ou « coran » (islam) ; null pour les événements du christianisme. */
     val corpus: String? = null,
 )
 
 /** Filtre de la frise chronologique. */
 enum class TimelineFilter(val label: String) {
-    ALL("Tout"), CHRISTIANITY("Christianisme"), TORAH("Torah"), QURAN("Coran"),
+    ALL("Tout"), CHRISTIANITY("Christianisme"), TORAH("Judaïsme"), QURAN("Islam"),
 }
 
 val TimelineEvent.filter: TimelineFilter
