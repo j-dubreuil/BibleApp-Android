@@ -19,10 +19,10 @@ jobs:
       - name: Récupérer le code de la version
         uses: actions/checkout@v4
 
-      - name: Récupérer les outils de construction de la base (dépôt BibleApp)
+      - name: Récupérer les outils de construction de la base (dépôt BibleApp-iOS)
         uses: actions/checkout@v4
         with:
-          repository: j-dubreuil/BibleApp
+          repository: j-dubreuil/BibleApp-iOS
           path: bibleapp-ios
           sparse-checkout: data-tools
 

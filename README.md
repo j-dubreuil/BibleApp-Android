@@ -1,6 +1,6 @@
 # App Bible — version Android
 
-Version Android de l'app Bible, en **Kotlin et Jetpack Compose**. Elle reprend les mêmes fonctionnalités que l'app iPhone (dépôt [BibleApp](https://github.com/j-dubreuil/BibleApp)) :
+Version Android de l'app Bible, en **Kotlin et Jetpack Compose**. Elle reprend les mêmes fonctionnalités que l'app iPhone (dépôt [BibleApp](https://github.com/j-dubreuil/BibleApp-iOS)) :
 
 - **Accueil**, ouvert au lancement : verset du jour (le même pour tous ce jour-là, dans la traduction choisie ; copie et partage), reprise de la lecture, recherche directe, récit commun du jour, accès aux traditions, à la frise, aux canons et à l'explication Bible, Torah et Coran.
 - **Apparence** inspirée des manuscrits enluminés, comme l'app iPhone et la version web : barres bleu lapis, ouverture de chapitre avec grand numéro et initiale dorée, numéros de verset en rouge dans la marge, liens vers le chapitre précédent et suivant par leur nom. Mode sombre automatique.
@@ -28,14 +28,14 @@ Pour publier une nouvelle version : dans l'onglet **Releases** du dépôt, chois
 
 ## Les données : partagées avec l'app iPhone
 
-L'app Android lit **exactement la même base `bible.sqlite`** que l'app iPhone. Cette base contient les traductions, les récits communs et les noms propres. Elle se construit avec le script du dépôt BibleApp :
+L'app Android lit **exactement la même base `bible.sqlite`** que l'app iPhone. Cette base contient les traductions, les récits communs et les noms propres. Elle se construit avec le script du dépôt BibleApp-iOS :
 
-1. Suivez l'**étape 1 du README de [BibleApp](https://github.com/j-dubreuil/BibleApp)** : télécharger les textes, puis lancer `python3 build_bible_db.py translations.json bible.sqlite`.
+1. Suivez l'**étape 1 du README de [BibleApp](https://github.com/j-dubreuil/BibleApp-iOS)** : télécharger les textes, puis lancer `python3 build_bible_db.py translations.json bible.sqlite`.
 2. Copiez le fichier `bible.sqlite` obtenu dans **`app/src/main/assets/`** de ce dépôt.
 
 Le fichier n'est pas versionné, car il pèse plusieurs dizaines de Mo. L'app le copie dans son stockage interne au premier lancement, puis à chaque mise à jour.
 
-Les fiches des traditions sont dans `app/src/main/assets/traditions.json`. C'est **une copie** du fichier `ios/Bible/traditions.json` du dépôt BibleApp : quand on corrige l'un, il faut recopier l'autre.
+Les fiches des traditions sont dans `app/src/main/assets/traditions.json`. C'est **une copie** du fichier `ios/Bible/traditions.json` du dépôt BibleApp-iOS : quand on corrige l'un, il faut recopier l'autre.
 
 > Le SQLite fourni par Android ne contient pas FTS5, le moteur de recherche plein texte utilisé par la base. L'app embarque donc son propre SQLite (`androidx.sqlite:sqlite-bundled`), qui le contient.
 
@@ -59,7 +59,7 @@ Cet APK ne contient pas `bible.sqlite` : il s'ouvre donc sur le message « Bible
 ```
 app/src/main/
   assets/
-    traditions.json             fiches des traditions (copie de celle du dépôt BibleApp)
+    traditions.json             fiches des traditions (copie de celle du dépôt BibleApp-iOS)
     bible.sqlite                à copier ici (non versionné)
   java/io/github/jdubreuil/bible/
     MainActivity.kt             point d'entrée
